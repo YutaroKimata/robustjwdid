@@ -1,0 +1,30 @@
+Package: robustjwdid
+Title: Small-Sample Inference for 'jwdid' Fits
+Version: 0.1.0
+Authors@R: person("Yutaro", "Kimata", role = c("aut", "cre"), email = "kimata.yutaro@gmail.com")
+Description: Small-sample inference for staggered difference-in-differences
+    models estimated by Poisson pseudo-maximum likelihood (PPML) with
+    'jwdid'. Provides bias-reduced (CR2) cluster-robust standard errors and
+    Satterthwaite degrees of freedom following Pustejovsky and Tipton (2018)
+    <doi:10.1080/07350015.2016.1247004>, with a working variance estimated
+    from the residuals, and a joint pretrend test with a simulated reference
+    distribution. The point estimates of 'jwdid' do not change.
+License: MIT + file LICENSE
+URL: https://github.com/YutaroKimata/robustjwdid
+BugReports: https://github.com/YutaroKimata/robustjwdid/issues
+Encoding: UTF-8
+Depends: R (>= 4.1.0), jwdid
+Imports:
+    fixest (>= 0.14.1),
+    MASS,
+    Matrix,
+    parallel,
+    stats,
+    utils
+Suggests:
+    testthat (>= 3.0.0)
+Additional_repositories: https://yutarokimata.r-universe.dev
+Remotes: jwdid=YutaroKimata/jwdid.R
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
