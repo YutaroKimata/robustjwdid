@@ -41,13 +41,14 @@ cr2_ci <- function(m, v, type = "event", level = 0.95, ..., cores = 1L) {
   es <- estat(m, type, ...); C <- attr(es, "gradient")
   df <- if (is.null(attr(v, "multi"))) satt_df(v, C, cores = cores) else satt_df_multi(m, v, C, cores)
   out <- as.data.frame(unclass(es)[names(es)[1:3]])
-  cr <- stats::qt(1 - (1 - level) / 2, df)
+  rho <- cr2_ratio(v, C); out$std.error <- out$std.error / sqrt(pmax(rho, 0)); df <- df * rho^2
   out$df <- df
   if (!is.null(attr(v, "multi"))) {  # the multiway sum need not be positive: no inference where a variance is <= 0
-    neg <- rowSums((C %*% v) * C) <= 0 & rowSums(C != 0) > 0
+    neg <- (rowSums((C %*% v) * C) <= 0 | rho <= 0) & rowSums(C != 0) > 0
     if (any(neg)) warning("Multiway CR2 variance is not positive for ", sum(neg), " estimate(s); their results are NA.")
     out$std.error[neg] <- NA; df[neg] <- NA; out$df <- df
   }
+  cr <- stats::qt(1 - (1 - level) / 2, df)
   out$p.value <- 2 * stats::pt(-abs(out$estimate / out$std.error), df)
   out$conf.low <- out$estimate - cr * out$std.error; out$conf.high <- out$estimate + cr * out$std.error
   ref <- which(out$std.error == 0)  # reference period: a point, as in jwdid

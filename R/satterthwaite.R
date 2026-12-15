@@ -1,3 +1,12 @@
+# E[V_CR2] / V of each row of C under the working model: below 1 where a cluster is partly fitted exactly.
+cr2_ratio <- function(v, C) {
+  mu <- attr(v, "multi")
+  if (!is.null(mu)) return(Reduce(`+`, Map(function(v, s) s * cr2_ratio(v, C), mu$v, mu$sign)))
+  p <- attr(v, "parts"); XB <- tcrossprod(C %*% p$bread, p$Xs); ev <- numeric(nrow(C))
+  for (k in p$blocks) { Fc <- XB[, k$r, drop = FALSE] %*% k$A; ev <- ev + rowSums((Fc %*% k$Mc) * Fc) }
+  ifelse(rowSums(C != 0) > 0, ev / rowSums((C %*% p$G) * C), 1)
+}
+
 # Satterthwaite degrees of freedom of each row of C (Pustejovsky & Tipton 2018) under the working model
 # Phi = diag(mu^(kappa - 1)), with one pass over the clusters for all rows. NA for all-zero rows.
 # With F_c = g C bread Xs_c' A_c and K_cd = F_c [(I-H) Phi (I-H)']_cd F_d', eta = 1 / sum_cd K_cd^2.

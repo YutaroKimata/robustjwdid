@@ -26,7 +26,7 @@ refit_ratio <- function(m, kappa, B = 100L, cores = 1L, env = parent.frame(), ..
     f <- suppressMessages(suppressWarnings(eval(cl, env)))
     k <- kappa_hat(f); v <- if (multi) vcov_multi(f, "cr2", k) else vcov_wz(f, "cr2", kappa = k)
     cf <- con(f); j <- match(c0$lab, cf$lab)
-    se <- suppressWarnings(sqrt(rowSums((cf$C %*% v) * cf$C)))
+    se <- suppressWarnings(sqrt(rowSums((cf$C %*% v) * cf$C) / cr2_ratio(v, cf$C)))
     data.frame(lab = c0$lab, z = unname(cf$est[j] - c0$est), se = unname(se[j]))  # NA where a refit lost a contrast
   }, error = function(e) conditionMessage(e))
   r <- parallel::mclapply(seq_len(B), one, mc.cores = if (.Platform$OS.type == "windows") 1L else cores); ok <- vapply(r, is.data.frame, TRUE)
