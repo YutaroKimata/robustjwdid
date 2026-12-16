@@ -1,8 +1,6 @@
 # robustjwdid
 
-Small-sample inference for [jwdid](https://github.com/YutaroKimata/jwdid.R)
-fits: bias-reduced (CR2) clustered standard errors, Satterthwaite degrees of
-freedom and a joint pretrend test. The point estimates do not change.
+`robustjwdid` corrects the standard errors and pretrend tests of [jwdid](https://github.com/YutaroKimata/jwdid.R), an R package that estimates staggered difference-in-differences by PPML, for example the effects of trade agreements in gravity models. When the estimate rests on a few treated pairs, jwdid's clustered standard errors are too small, so pretrend tests reject too often and effects look more precise than they are. `robustjwdid` replaces the covariance with a small-sample (CR2) estimator and gives Satterthwaite t tests and a simulated joint pretrend test.
 
 ## Install
 
