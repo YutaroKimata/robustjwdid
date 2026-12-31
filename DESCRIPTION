@@ -10,7 +10,8 @@ Description: Small-sample inference for staggered difference-in-differences
     from the residuals, and a joint pretrend test with a simulated reference
     distribution. The point estimates of 'jwdid' do not change.
 License: MIT + file LICENSE
-URL: https://github.com/YutaroKimata/robustjwdid
+URL: https://yutarokimata.github.io/robustjwdid/,
+    https://github.com/YutaroKimata/robustjwdid
 BugReports: https://github.com/YutaroKimata/robustjwdid/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0), jwdid
