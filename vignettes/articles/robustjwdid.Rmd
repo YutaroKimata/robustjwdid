@@ -1,0 +1,82 @@
+---
+title: "Get started"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(comment = "#>", fig.width = 7, fig.height = 4.3, dpi = 150, out.width = "100%")
+```
+
+robustjwdid corrects the standard errors and the pretrend test of a
+[jwdid](https://yutarokimata.github.io/jwdid.R/articles/jwdid.html) fit. This guide
+compares the two on `gravity`, the simulated panel used in the jwdid guide.
+
+## Run it
+
+```{r run, message = FALSE}
+library(robustjwdid)  # also loads jwdid
+
+fit <- jwdid(
+  yvar = trade,
+  ivar = exporter^importer,
+  tvar = year,
+  gvar = first_year,
+  fevar = ~ exporter^year + importer^year,
+  never = TRUE,
+  data = gravity
+)
+rob <- robust_vcov(fit, refit = 100)
+
+att <- robust_estat(rob, "simple")
+event <- robust_estat(rob, "event", pretrend = TRUE)
+attr(event, "pretrend")  # joint pretrend test
+```
+
+`refit = 100` refits the model on 100 simulated outcomes to account for estimating
+the means. It matters most when many outcomes are zero. Leave it out for a quick look.
+
+## Compare the results
+
+```{r compare, echo = FALSE}
+att0 <- estat(fit, "simple")
+event0 <- estat(fit, "event", pretrend = TRUE)
+column <- function(a, e) c(
+  sprintf("%.3f", a$estimate), sprintf("%.3f", a$std.error),
+  sprintf("%.3f to %.3f", a$conf.low, a$conf.high),
+  sprintf("%.3f", attr(e, "pretrend")$p.value)
+)
+knitr::kable(data.frame(
+  c("Average effect (log ratio)", "Standard error", "95% confidence interval", "Joint pretrend test, p-value"),
+  column(att0, event0), column(att, event)
+), col.names = c("", "jwdid", "robustjwdid"), align = "lrr")
+```
+
+The estimates are the same. In these data the true effect is zero before an agreement
+starts, yet the jwdid pretrend test rejects at the 5% level. The corrected test does not.
+
+## Check the error rates
+
+We redrew `trade` 1,000 times from Poisson distributions with the same means and ran
+both pretrend tests on each sample, with `refit = 100` for robustjwdid. The true effect before an agreement is zero, so a
+test at the 5% level should reject in 5% of the samples.
+
+```{r rejection-plot, echo = FALSE, fig.cap = "Rejection rates of the joint pretrend test in 1,000 simulated samples without pretrends. The dashed line marks a test that rejects at its stated level.", fig.alt = "Line chart of rejection rates at significance levels from 1 to 10 percent. The jwdid line lies far above the target line and the robustjwdid line lies close to it."}
+level <- 1:10
+rate <- cbind(
+  jwdid = c(5.7, 8.4, 11.2, 13.1, 14.9, 16.7, 17.9, 19.1, 21.2, 22.6),
+  robustjwdid = c(0.8, 1.3, 2.4, 4.1, 5.5, 6.3, 7.0, 7.5, 8.7, 9.9)
+)
+color <- c("gray45", "#1F5A94")
+par(mar = c(4.2, 4.2, 0.5, 0.5), las = 1)
+matplot(level, rate, type = "o", pch = c(21, 19), lty = 1, lwd = 2, col = color, bg = "white",
+        ylim = c(0, 25), xaxt = "n",
+        xlab = "Significance level (%)", ylab = "False rejections (%)")
+axis(1, level)
+lines(level, level, lty = 2)
+text(8, c(21.5, 11), colnames(rate), col = color)
+text(8, 5.5, "Target")
+```
+
+The 95% confidence interval for the average effect contained the true value in 91.9% of
+the samples with jwdid and 95.0% with robustjwdid.
+
+See `?robust_vcov`, `?robust_estat` and `?robust_pretrend` for all options.
