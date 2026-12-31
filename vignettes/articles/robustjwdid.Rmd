@@ -69,7 +69,7 @@ color <- c("gray45", "#1F5A94")
 par(mar = c(4.2, 4.2, 0.5, 0.5), las = 1)
 matplot(level, rate, type = "o", pch = c(21, 19), lty = 1, lwd = 2, col = color, bg = "white",
         ylim = c(0, 25), xaxt = "n",
-        xlab = "Significance level (%)", ylab = "False rejections (%)")
+        xlab = "Significance level (%)", ylab = "False pretrend rejections (%)")
 axis(1, level)
 lines(level, level, lty = 2)
 text(8, c(21.5, 11), colnames(rate), col = color)
